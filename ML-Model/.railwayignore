@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.ipynb
+*.orig
+*.csv.orig
+Crop_recommendation.csv.orig
+.DS_Store

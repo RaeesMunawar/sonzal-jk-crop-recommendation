@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sonzal — AI-powered crop recommendation and detection platform for precision agriculture." />
+  <title>Sonzal — Crop Recommendation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-inner">
+      <div class="loading-logo-mark">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <path d="M18 32 C18 25 18 22 18 16" stroke="#16140d" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M18 21 C12.5 21 8.5 17 9 10.5 C15 11 18 15 18 21Z" fill="#1c9b4b"/>
+          <path d="M18 17.5 C23.5 17.5 27.5 13.5 27 7 C21 7.5 18 11.5 18 17.5Z" fill="#6fcf83"/>
+        </svg>
+      </div>
+      <div class="loading-ring"></div>
+    </div>
+    <p class="loading-label">Sonzal</p>
+  </div>
+
+  <!-- ───────────── LANDING PAGE ───────────── -->
+  <div id="landing-page" class="landing-page hidden">
+
+    <!-- scroll progress (top → bottom) -->
+    <div class="lp-progress" id="lp-progress" aria-hidden="true"></div>
+
+    <!-- NAV -->
+    <nav class="lp-nav" id="lp-nav">
+      <div class="lp-nav-brand">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+          <path d="M18 32 C18 25 18 22 18 16" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M18 21 C12.5 21 8.5 17 9 10.5 C15 11 18 15 18 21Z" fill="#22c55e"/>
+          <path d="M18 17.5 C23.5 17.5 27.5 13.5 27 7 C21 7.5 18 11.5 18 17.5Z" fill="#86efac"/>
+        </svg>
+        <span>Sonzal</span>
+      </div>
+      <div class="lp-nav-actions">
+        <select class="lang-switch" onchange="setLang(this.value)" title="Language" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="hi">हिं</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button class="lp-btn-ghost" onclick="showAuthFromLanding('login')" data-i18n="lp.signin">Sign In</button>
+        <button class="lp-btn-primary" onclick="showAuthFromLanding('register')" data-i18n="lp.getstarted">Get Started</button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="lp-hero lp-hero--video" id="lp-hero">
+      <!-- Cinematic crop-field background video; fades out on scroll -->
+      <div class="lp-hero-bg" id="lp-hero-bg" aria-hidden="true">
+        <video class="lp-hero-video" id="lp-hero-video" autoplay muted loop playsinline preload="auto" poster="/images/rice.jpg">
+          <source src="/video/hero.mp4" type="video/mp4">
+        </video>
+        <div class="lp-hero-scrim"></div>
+      </div>
+
+      <div class="lp-hero-inner">
+      <div class="lp-hero-copy">
+        <span class="lp-hero-kicker" data-i18n="lp.kicker">Sonzal · AI crop advisor</span>
+        <h1 class="lp-hero-title">
+          <span data-i18n="lp.hl1">Enter your soil.</span><br>
+          <span class="lp-hero-accent" data-i18n="lp.hl2">Get the right crop.</span>
+        </h1>
+        <p class="lp-hero-sub" data-i18n="lp.herosub">
+          Type in your nitrogen, phosphorus and potassium readings. We match them
+          against soil and climate data and rank the crops that actually fit your land.
+        </p>
+        <div class="lp-hero-cta">
+          <button class="lp-btn-primary lp-btn-lg" onclick="showAuthFromLanding('register')">
+            <span data-i18n="lp.start">Start</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <button class="lp-btn-ghost lp-btn-lg lp-btn-on-dark" onclick="showAuthFromLanding('login')" data-i18n="lp.signin">Sign In</button>
+        </div>
+      </div>
+
+      <!-- Brutalist "soil → crop" sample card -->
+      <div class="lp-hero-visual" aria-hidden="true">
+        <div class="hv-card">
+          <div class="hv-head">
+            <span>SOIL SAMPLE</span>
+            <span class="hv-tag">FIELD A-12</span>
+          </div>
+          <div class="hv-row"><span class="hv-key">N</span><div class="hv-bar"><i style="width:72%"></i></div><span class="hv-val">72</span></div>
+          <div class="hv-row"><span class="hv-key">P</span><div class="hv-bar"><i style="width:45%"></i></div><span class="hv-val">45</span></div>
+          <div class="hv-row"><span class="hv-key">K</span><div class="hv-bar"><i style="width:88%"></i></div><span class="hv-val">88</span></div>
+          <div class="hv-result">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>
+            <span class="hv-crop">RICE</span>
+            <span class="hv-match">94% MATCH</span>
+          </div>
+        </div>
+      </div>
+      </div><!-- /.lp-hero-inner -->
+
+      <a class="lp-scrollcue" href="#lp-showcase" aria-label="Scroll down" id="lp-scrollcue">
+        <span class="lp-scrollcue-txt" data-i18n="lp.scroll">SCROLL</span>
+        <span class="lp-mouse" aria-hidden="true"><span class="lp-mouse-dot"></span></span>
+        <svg class="lp-scrollcue-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </a>
+    </section>
+
+    <!-- CROP SHOWCASE SLIDER -->
+    <section class="lp-showcase" id="lp-showcase">
+      <div class="lp-section-label" data-i18n="sc.label">Gallery</div>
+      <h2 class="lp-section-title" data-i18n="sc.title">Crops we recommend</h2>
+      <p class="lp-team-sub" data-i18n="sc.sub">From Jammu's Basmati paddy to the uplands — a look at what the model ranks for your soil and climate.</p>
+
+      <div class="slider" id="crop-slider" aria-roledescription="carousel" aria-label="Crop photos">
+        <div class="slider-track" id="slider-track">
+          <figure class="slide">
+            <img src="/images/rice.jpg" alt="Terraced rice paddy fields" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.rice">Rice</span><span class="slide-sub" data-i18n="crop.rice.s">Jammu's R.S. Pura belt — warm, irrigated river plains</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/saffron.jpg" alt="Saffron flowers being harvested" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.saffron">Saffron</span><span class="slide-sub" data-i18n="crop.saffron.s">Cool, dry uplands — Kishtwar's prized spice</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/maize.jpg" alt="Maize field" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.maize">Maize</span><span class="slide-sub" data-i18n="crop.maize.s">Loves sun, moderate water, rich soil</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/coffee.jpg" alt="Coffee cherries on the branch" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.coffee">Coffee</span><span class="slide-sub" data-i18n="crop.coffee.s">Shaded hill slopes, mild and humid</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/cotton.jpg" alt="Cotton boll on the plant" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.cotton">Cotton</span><span class="slide-sub" data-i18n="crop.cotton.s">Long warm season, well-drained black soil</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/mango.jpg" alt="Ripe mango" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.mango">Mango</span><span class="slide-sub" data-i18n="crop.mango.s">Hot tropics, a dry spell before flowering</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/banana.jpg" alt="Banana plantation" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.banana">Banana</span><span class="slide-sub" data-i18n="crop.banana.s">Steady warmth, plenty of water year-round</span></figcaption>
+          </figure>
+          <figure class="slide">
+            <img src="/images/grapes.jpg" alt="Grape vineyard" loading="lazy" decoding="async">
+            <figcaption class="slide-cap"><span class="slide-name" data-i18n="crop.grapes">Grapes</span><span class="slide-sub" data-i18n="crop.grapes.s">Warm dry summers, cool nights</span></figcaption>
+          </figure>
+        </div>
+
+        <button class="slider-arrow slider-prev" id="slider-prev" aria-label="Previous crop" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button class="slider-arrow slider-next" id="slider-next" aria-label="Next crop" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <div class="slider-dots" id="slider-dots" role="tablist" aria-label="Choose crop"></div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="lp-features">
+      <div class="lp-section-label" data-i18n="feat.label">Features</div>
+      <h2 class="lp-section-title" data-i18n="feat.title">What it does</h2>
+      <div class="lp-feature-grid">
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <h3 data-i18n="feat.1t">Geo-Location Mapping</h3>
+          <p data-i18n="feat.1p">Detect your exact location and match it with regional climate, rainfall, and soil data to give hyper-local crop advice.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 data-i18n="feat.2t">Soil NPK Analysis</h3>
+          <p data-i18n="feat.2p">Input Nitrogen, Phosphorus, and Potassium values from your field and get instant ML-powered crop match scores.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <h3 data-i18n="feat.3t">Real-Time Recommendations</h3>
+          <p data-i18n="feat.3p">Get the top crop suggestions instantly based on your current season, humidity, temperature, and soil conditions.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 data-i18n="feat.4t">Secure & Private</h3>
+          <p data-i18n="feat.4p">Your farm data is protected with JWT auth and optional two-factor authentication. Your data never leaves your account.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="lp-how">
+      <div class="lp-section-label" data-i18n="how.label">How It Works</div>
+      <h2 class="lp-section-title" data-i18n="how.title">Three steps to smarter farming</h2>
+      <div class="lp-steps">
+        <div class="lp-step">
+          <div class="lp-step-num">01</div>
+          <h3 data-i18n="how.1t">Create Your Account</h3>
+          <p data-i18n="how.1p">Sign up in seconds. Your profile stores your region and soil history for faster future recommendations.</p>
+          <div class="lp-step-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          </div>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step-num">02</div>
+          <h3 data-i18n="how.2t">Enter Soil & Location Data</h3>
+          <p data-i18n="how.2p">Input your soil parameters or let us detect your geo-location. Our ML model processes it instantly.</p>
+          <div class="lp-step-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step-num">03</div>
+          <h3 data-i18n="how.3t">Get Your Best Crop</h3>
+          <p data-i18n="how.3p">Receive ranked crop recommendations with confidence scores, growing tips, and seasonal advice.</p>
+          <div class="lp-step-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTRIBUTORS -->
+    <section class="lp-team">
+      <div class="lp-section-label" data-i18n="team.label">Contributors</div>
+      <h2 class="lp-section-title" data-i18n="team.title">Who built it</h2>
+      <p class="lp-team-sub" data-i18n="team.sub">Three people: one on the full-stack platform, one on the ML model, one on the data.</p>
+
+      <div class="lp-team-grid">
+
+        <!-- Akhil -->
+        <div class="lp-team-card lp-team-card--green">
+          <div class="lp-team-card-inner">
+            <div class="lp-team-top">
+              <div class="lp-team-avatar" style="background:#1c9b4b">AT</div>
+              <div class="lp-team-badge lp-team-badge--green">Lead Dev</div>
+            </div>
+            <div class="lp-team-name">Tuluri Akhil</div>
+            <div class="lp-team-role">Full Stack Developer</div>
+            <p class="lp-team-bio">Built the full-stack platform end-to-end. Engineered a production-grade REST API, JWT auth system with 2FA, and MongoDB data layer on the backend, while crafting the complete frontend experience from the ground up.</p>
+            <div class="lp-team-skills">
+              <span>Node.js</span><span>Express</span><span>MongoDB</span><span>Vite</span>
+            </div>
+            <div class="lp-team-links">
+              <a href="https://github.com/Akhil3236" target="_blank" rel="noopener" class="lp-team-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                GitHub
+              </a>
+              <a href="https://www.akhiltuluri.site/" target="_blank" rel="noopener" class="lp-team-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Portfolio
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sambhav -->
+        <div class="lp-team-card lp-team-card--blue">
+          <div class="lp-team-card-inner">
+            <div class="lp-team-top">
+              <div class="lp-team-avatar" style="background:#2d6ae0">SB</div>
+              <div class="lp-team-badge lp-team-badge--blue">ML Core</div>
+            </div>
+            <div class="lp-team-name">Sambhav Banihal</div>
+            <div class="lp-team-role">ML Engineer</div>
+            <p class="lp-team-bio">Built and trained the crop recommendation model, deployed the inference endpoint powering real-time predictions.</p>
+            <div class="lp-team-skills">
+              <span>Python</span><span>scikit-learn</span><span>Flask</span><span>Pandas</span>
+            </div>
+            <div class="lp-team-links">
+              <a href="https://crop-model-production-ef94.up.railway.app" target="_blank" rel="noopener" class="lp-team-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Live Model
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Raees -->
+        <div class="lp-team-card lp-team-card--amber">
+          <div class="lp-team-card-inner">
+            <div class="lp-team-top">
+              <div class="lp-team-avatar" style="background:#e0871e">R</div>
+              <div class="lp-team-badge lp-team-badge--amber">Data</div>
+            </div>
+            <div class="lp-team-name">Raees</div>
+            <div class="lp-team-role">Data Scientist</div>
+            <p class="lp-team-bio">Curated and processed crop datasets, ran analysis pipelines, and validated model accuracy across 20+ crop types.</p>
+            <div class="lp-team-skills">
+              <span>Python</span><span>NumPy</span><span>Matplotlib</span><span>SQL</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tech stack strip -->
+      <div class="lp-tech-strip">
+        <span class="lp-tech-label">Built with</span>
+        <div class="lp-tech-pills">
+          <span>Node.js</span><span>Express</span><span>MongoDB</span>
+          <span>Vite</span><span>Python</span><span>scikit-learn</span><span>Railway</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER CTA -->
+    <section class="lp-footer-cta">
+      <h2 data-i18n="foot.title">Ready to grow smarter?</h2>
+      <p data-i18n="foot.sub">Join Sonzal and get your first crop recommendation in under a minute.</p>
+      <button class="lp-btn-primary lp-btn-lg" onclick="showAuthFromLanding('register')">
+        <span data-i18n="foot.cta">Create Free Account</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </section>
+
+    <footer class="lp-footer">
+      <span>Sonzal &copy; 2026</span>
+      <span data-i18n="foot.tag">Precision Agriculture Platform</span>
+    </footer>
+  </div>
+
+  <!-- ───────────── AUTH PAGE ───────────── -->
+  <div id="auth-page" class="auth-page hidden">
+    <div class="auth-bg-grid"></div>
+
+    <div class="auth-left-panel">
+      <button class="auth-brand auth-brand--link" onclick="goHome()" title="Go to Home">
+        <div class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+            <path d="M18 32 C18 25 18 22 18 16" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M18 21 C12.5 21 8.5 17 9 10.5 C15 11 18 15 18 21Z" fill="#22c55e"/>
+            <path d="M18 17.5 C23.5 17.5 27.5 13.5 27 7 C21 7.5 18 11.5 18 17.5Z" fill="#86efac"/>
+          </svg>
+        </div>
+        <span class="brand-name">Sonzal</span>
+      </button>
+
+      <div class="auth-hero">
+        <h1 class="auth-hero-title">Crop<br>Recommendation System</h1>
+        <p class="auth-hero-sub">Enter soil nutrient values and get data-driven crop recommendations & disease detection powered by machine learning.</p>
+      </div>
+
+      <ul class="auth-features">
+        <li>
+          <div class="af-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Soil NPK analysis &amp; crop matching</span>
+        </li>
+        <li>
+          <div class="af-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Disease detection from field images</span>
+        </li>
+        <li>
+          <div class="af-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Yield estimation &amp; season planning</span>
+        </li>
+        <li>
+          <div class="af-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span>Secure account with 2FA protection</span>
+        </li>
+      </ul>
+
+      <div class="auth-left-footer">
+        <span>Sonzal &copy; 2026</span>
+        <span>Precision Agriculture Platform</span>
+      </div>
+    </div>
+
+    <div class="auth-right-panel">
+      <div class="auth-card">
+        <div class="auth-lang">
+          <select class="lang-switch" onchange="setLang(this.value)" title="Language" aria-label="Language">
+            <option value="en">EN</option><option value="hi">हिं</option><option value="ur">اردو</option>
+          </select>
+        </div>
+        <!-- Tab bar -->
+        <div class="auth-tabs" id="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="showTab('login')" data-i18n="auth.signin">Sign In</button>
+          <button class="auth-tab" id="tab-register" onclick="showTab('register')" data-i18n="auth.create">Create Account</button>
+          <div class="auth-tab-cursor" id="tab-cursor"></div>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="form-login" class="auth-form">
+          <div class="form-head">
+            <h2 data-i18n="auth.welcome">Welcome back</h2>
+            <p data-i18n="auth.welcomesub">Sign in to access your crop analytics dashboard</p>
+          </div>
+          <form id="login-form" novalidate>
+            <div class="field" id="lg-email-group">
+              <label for="lg-email" data-i18n="auth.email">Email</label>
+              <div class="field-input-wrap">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="lg-email" class="field-input" placeholder="you@example.com" autocomplete="email" />
+              </div>
+              <span class="field-error" id="lg-email-error"></span>
+            </div>
+            <div class="field" id="lg-password-group">
+              <label for="lg-password">
+                <span data-i18n="auth.password">Password</span>
+                <a href="#" class="link-sm" onclick="showForgotInfo(event)">Forgot password?</a>
+              </label>
+              <div class="field-input-wrap">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="lg-password" class="field-input" placeholder="Your password" autocomplete="current-password" />
+                <button type="button" class="eye-btn" onclick="togglePw('lg-password',this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <span class="field-error" id="lg-password-error"></span>
+            </div>
+            <button type="submit" class="btn-primary" id="login-btn"><span class="btn-text" data-i18n="auth.signin">Sign In</span><span class="btn-spin hidden"></span></button>
+          </form>
+          <p class="switch-hint">No account? <a href="#" onclick="showTab('register')">Create one free</a></p>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="form-register" class="auth-form hidden">
+          <div class="form-head">
+            <h2 data-i18n="auth.createhead">Create account</h2>
+            <p data-i18n="auth.createsub">Start using AI-powered crop recommendations today</p>
+          </div>
+          <form id="register-form" novalidate>
+            <div class="field-row">
+              <div class="field" id="rg-firstname-group">
+                <label for="rg-firstname" data-i18n="auth.firstname">First name</label>
+                <div class="field-input-wrap">
+                  <input type="text" id="rg-firstname" class="field-input" placeholder="John" autocomplete="given-name" />
+                </div>
+                <span class="field-error" id="rg-firstname-error"></span>
+              </div>
+              <div class="field" id="rg-lastname-group">
+                <label for="rg-lastname" data-i18n="auth.lastname">Last name</label>
+                <div class="field-input-wrap">
+                  <input type="text" id="rg-lastname" class="field-input" placeholder="Doe" autocomplete="family-name" />
+                </div>
+                <span class="field-error" id="rg-lastname-error"></span>
+              </div>
+            </div>
+            <div class="field" id="rg-email-group">
+              <label for="rg-email" data-i18n="auth.email">Email</label>
+              <div class="field-input-wrap">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <input type="email" id="rg-email" class="field-input" placeholder="you@example.com" autocomplete="email" />
+              </div>
+              <span class="field-error" id="rg-email-error"></span>
+            </div>
+            <div class="field" id="rg-password-group">
+              <label for="rg-password" data-i18n="auth.password">Password</label>
+              <div class="field-input-wrap">
+                <svg class="field-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="rg-password" class="field-input" placeholder="Min 8 chars, uppercase + symbol" autocomplete="new-password" />
+                <button type="button" class="eye-btn" onclick="togglePw('rg-password',this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+              <div class="pw-strength">
+                <div class="pw-bar"><div class="pw-fill" id="pw-fill"></div></div>
+                <span class="pw-label" id="pw-label">—</span>
+              </div>
+              <span class="field-error" id="rg-password-error"></span>
+            </div>
+            <div class="field" id="rg-confirm-group">
+              <label for="rg-confirm" data-i18n="auth.confirm">Confirm password</label>
+              <div class="field-input-wrap">
+                <input type="password" id="rg-confirm" class="field-input" placeholder="Repeat password" autocomplete="new-password" />
+              </div>
+              <span class="field-error" id="rg-confirm-error"></span>
+            </div>
+            <div class="terms-row">
+              <input type="checkbox" id="rg-terms" class="checkbox" />
+              <label for="rg-terms">I agree to the <a href="#" class="link-sm">Terms of Service</a> and <a href="#" class="link-sm">Privacy Policy</a></label>
+            </div>
+            <button type="submit" class="btn-primary" id="register-btn"><span class="btn-text" data-i18n="auth.create">Create Account</span><span class="btn-spin hidden"></span></button>
+          </form>
+          <p class="switch-hint">Already have an account? <a href="#" onclick="showTab('login')">Sign in</a></p>
+        </div>
+
+        <!-- 2FA -->
+        <div id="form-2fa" class="auth-form hidden">
+          <div class="form-head center">
+            <div class="twofa-shield">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h2>Two-Factor Verification</h2>
+            <p id="twofa-subtitle">Enter the 6-digit code from your authenticator app</p>
+          </div>
+
+          <div id="twofa-otp-section">
+            <div class="otp-row">
+              <input type="text" id="otp-1" class="otp-box" maxlength="1" inputmode="numeric" />
+              <input type="text" id="otp-2" class="otp-box" maxlength="1" inputmode="numeric" />
+              <input type="text" id="otp-3" class="otp-box" maxlength="1" inputmode="numeric" />
+              <span class="otp-dash">-</span>
+              <input type="text" id="otp-4" class="otp-box" maxlength="1" inputmode="numeric" />
+              <input type="text" id="otp-5" class="otp-box" maxlength="1" inputmode="numeric" />
+              <input type="text" id="otp-6" class="otp-box" maxlength="1" inputmode="numeric" />
+            </div>
+            <span class="field-error center-text" id="twofa-error"></span>
+            <button type="button" class="btn-primary" id="verify-2fa-btn" onclick="verifyTwoFactor()"><span class="btn-text">Verify</span><span class="btn-spin hidden"></span></button>
+            <div class="twofa-alt"><button type="button" class="link-btn" onclick="toggleBackupCode()">Use backup code instead</button></div>
+          </div>
+
+          <div id="twofa-backup-section" class="hidden">
+            <div class="field">
+              <label for="backup-code">Backup Code</label>
+              <input type="text" id="backup-code" class="field-input mono center-text" placeholder="XXXXXXXX" maxlength="8" />
+              <span class="field-error" id="backup-error"></span>
+            </div>
+            <button type="button" class="btn-primary" onclick="verifyBackupCode()"><span class="btn-text">Verify Backup Code</span><span class="btn-spin hidden"></span></button>
+            <div class="twofa-alt"><button type="button" class="link-btn" onclick="toggleBackupCode()">Use authenticator instead</button></div>
+          </div>
+
+          <button type="button" class="btn-ghost mt-10" onclick="cancelTwoFactor()">Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── DASHBOARD ───────────── -->
+  <div id="dashboard" class="dashboard hidden">
+
+    <!-- TOP NAVBAR -->
+    <header class="topnav">
+      <div class="topnav-left">
+        <button class="topnav-brand topnav-brand--link" onclick="goHome()" title="Go to Home">
+          <div class="brand-mark sm">
+            <svg width="18" height="18" viewBox="0 0 36 36" fill="none">
+              <path d="M18 32 C18 25 18 22 18 16" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M18 21 C12.5 21 8.5 17 9 10.5 C15 11 18 15 18 21Z" fill="#22c55e"/>
+              <path d="M18 17.5 C23.5 17.5 27.5 13.5 27 7 C21 7.5 18 11.5 18 17.5Z" fill="#86efac"/>
+            </svg>
+          </div>
+          <span class="brand-name">Sonzal</span>
+        </button>
+
+        <nav class="topnav-links">
+          <button class="topnav-link active" id="nav-app" onclick="showSection('app')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span data-i18n="nav.crop">Crop Recommendation</span>
+          </button>
+          <button class="topnav-link" id="nav-history" onclick="showSection('history')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/></svg>
+            <span data-i18n="nav.mycrops">My Crops</span>
+          </button>
+          <button class="topnav-link" id="nav-experts" onclick="showSection('experts')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span data-i18n="nav.experts">Talk to Experts</span>
+          </button>
+          <button class="topnav-link" id="nav-market" onclick="showSection('market')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span data-i18n="nav.market">Seed Market</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topnav-right">
+        <select id="lang-switch" class="lang-switch" onchange="setLang(this.value)" title="Language" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="hi">हिं</option>
+          <option value="ur">اردو</option>
+        </select>
+        <button class="help-btn" id="help-btn" onclick="showTutorial()" title="How to use Sonzal">?</button>
+        <div class="conn-pill">
+          <span class="conn-dot"></span>
+          <span data-i18n="nav.connected">Connected</span>
+        </div>
+        <div class="user-pill" id="topnav-user-pill">
+          <div class="user-avatar-sm" id="topnav-avatar"></div>
+          <span class="user-pill-name" id="topnav-name"></span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          <div class="user-dropdown" id="user-dropdown">
+            <div class="dropdown-header">
+              <div class="dropdown-name" id="dropdown-name"></div>
+              <div class="dropdown-email" id="dropdown-email"></div>
+            </div>
+            <hr class="dropdown-divider" />
+            <button class="dropdown-item" onclick="showSection('profile')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span data-i18n="dd.profile">My Profile</span>
+            </button>
+            <button class="dropdown-item" onclick="showSection('security')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span data-i18n="dd.security">Security Settings</span>
+            </button>
+            <hr class="dropdown-divider" />
+            <button class="dropdown-item danger" onclick="handleLogout()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span data-i18n="dd.signout">Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="dash-main">
+
+      <!-- BREADCRUMB -->
+      <nav class="breadcrumb-bar" id="breadcrumb-bar" aria-label="Breadcrumb">
+        <a class="bc-home" onclick="showSection('app')" title="Dashboard home">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Sonzal
+        </a>
+        <svg class="bc-sep" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="bc-current" id="bc-current">Crop Recommendation</span>
+      </nav>
+
+      <!-- CROP RECOMMENDATION SECTION (embedded as a flush page, not a window) -->
+      <section id="section-app" class="dash-section iframe-section">
+        <div class="iframe-body">
+          <div class="iframe-overlay" id="iframe-loading">
+            <div class="iframe-spin"></div>
+            <span>Loading Crop Recommendation Engine...</span>
+          </div>
+          <iframe id="overview-iframe" title="Crop Recommendation" loading="lazy" allowfullscreen allow="fullscreen" onload="onIframeLoad()"></iframe>
+        </div>
+      </section>
+
+      <!-- PROFILE SECTION -->
+      <section id="section-profile" class="dash-section hidden">
+        <div class="section-header">
+          <h2>Profile</h2>
+          <p>Manage your account information</p>
+        </div>
+        <div class="card">
+          <div class="card-title">Personal Information</div>
+          <form id="profile-form">
+            <div class="field-row">
+              <div class="field">
+                <label for="pf-firstname">First name</label>
+                <div class="field-input-wrap"><input type="text" id="pf-firstname" class="field-input" /></div>
+              </div>
+              <div class="field">
+                <label for="pf-lastname">Last name</label>
+                <div class="field-input-wrap"><input type="text" id="pf-lastname" class="field-input" /></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pf-email">Email address</label>
+              <div class="field-input-wrap"><input type="email" id="pf-email" class="field-input" disabled /></div>
+              <span class="field-hint">Email address cannot be changed</span>
+            </div>
+            <button type="submit" class="btn-primary w-auto" id="save-profile-btn"><span class="btn-text">Save Changes</span><span class="btn-spin hidden"></span></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SECURITY SECTION -->
+      <section id="section-security" class="dash-section hidden">
+        <div class="section-header">
+          <h2>Security</h2>
+          <p>Manage password and two-factor authentication</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Change Password</div>
+          <form id="change-password-form">
+            <div class="field">
+              <label for="cp-current">Current password</label>
+              <div class="field-input-wrap">
+                <input type="password" id="cp-current" class="field-input" placeholder="Current password" />
+                <button type="button" class="eye-btn" onclick="togglePw('cp-current',this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cp-new">New password</label>
+              <div class="field-input-wrap">
+                <input type="password" id="cp-new" class="field-input" placeholder="Min 8 chars, uppercase + symbol" />
+                <button type="button" class="eye-btn" onclick="togglePw('cp-new',this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cp-confirm">Confirm new password</label>
+              <div class="field-input-wrap">
+                <input type="password" id="cp-confirm" class="field-input" placeholder="Repeat new password" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary w-auto" id="change-password-btn"><span class="btn-text">Update Password</span><span class="btn-spin hidden"></span></button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <div class="card-title">Two-Factor Authentication</div>
+              <div class="card-sub">Protect your account with a time-based one-time password</div>
+            </div>
+            <span class="status-pill" id="2fa-status-pill">Disabled</span>
+          </div>
+
+          <div id="2fa-setup-section">
+            <p class="text-muted">Enable 2FA using Google Authenticator or Authy to add an extra layer of security.</p>
+            <button type="button" class="btn-primary w-auto mt-8" id="setup-2fa-btn" onclick="initTwoFactorSetup()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="btn-text">Enable 2FA</span>
+              <span class="btn-spin hidden"></span>
+            </button>
+          </div>
+
+          <div id="2fa-qr-section" class="hidden">
+            <div class="qr-layout">
+              <div class="qr-steps">
+                <h4>Scan with your authenticator app</h4>
+                <ol>
+                  <li>Install Google Authenticator or Authy</li>
+                  <li>Tap "+" and scan this QR code</li>
+                  <li>Enter the 6-digit code below to confirm</li>
+                </ol>
+                <div class="secret-box">
+                  <span class="secret-label">Manual key:</span>
+                  <code id="2fa-secret-key"></code>
+                  <button type="button" class="copy-btn" onclick="copySecret()">Copy</button>
+                </div>
+              </div>
+              <div class="qr-img-wrap">
+                <img id="2fa-qr-img" src="" alt="2FA QR Code" class="qr-img" />
+              </div>
+            </div>
+
+            <div class="backup-section">
+              <div class="backup-title">Backup Codes — Save these now</div>
+              <p class="text-muted">Each code can be used once if you lose access to your authenticator.</p>
+              <div class="backup-grid" id="backup-codes-grid"></div>
+            </div>
+
+            <div class="field mt-8">
+              <label>Enter code to verify setup</label>
+              <div class="otp-row">
+                <input type="text" id="confirm-otp-1" class="otp-box" maxlength="1" inputmode="numeric" />
+                <input type="text" id="confirm-otp-2" class="otp-box" maxlength="1" inputmode="numeric" />
+                <input type="text" id="confirm-otp-3" class="otp-box" maxlength="1" inputmode="numeric" />
+                <span class="otp-dash">-</span>
+                <input type="text" id="confirm-otp-4" class="otp-box" maxlength="1" inputmode="numeric" />
+                <input type="text" id="confirm-otp-5" class="otp-box" maxlength="1" inputmode="numeric" />
+                <input type="text" id="confirm-otp-6" class="otp-box" maxlength="1" inputmode="numeric" />
+              </div>
+              <span class="field-error" id="confirm-2fa-error"></span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary w-auto" onclick="confirmTwoFactorSetup()"><span class="btn-text">Confirm &amp; Enable 2FA</span><span class="btn-spin hidden"></span></button>
+              <button type="button" class="btn-ghost" onclick="cancel2FASetup()">Cancel</button>
+            </div>
+          </div>
+
+          <div id="2fa-enabled-section" class="hidden">
+            <div class="success-notice">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Two-factor authentication is active on this account
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY RECOMMENDATIONS (history) -->
+      <section id="section-history" class="dash-section hidden">
+        <div class="section-header">
+          <h2 data-i18n="hist.title">My Recommendations</h2>
+          <p data-i18n="hist.sub">Crops you've saved, with the soil &amp; climate values you used.</p>
+        </div>
+        <div class="hist-toolbar" id="hist-toolbar" hidden>
+          <label class="hist-selall"><input type="checkbox" id="hist-selall" onchange="histToggleAll(this.checked)"><span>Select all</span></label>
+          <span class="hist-selcount" id="hist-selcount"></span>
+          <div class="hist-toolbar-actions">
+            <button type="button" class="hist-btn" onclick="exportHistory('csv')" title="Download as CSV">⬇ CSV</button>
+            <button type="button" class="hist-btn" onclick="exportHistory('xls')" title="Download as Excel">⬇ Excel</button>
+            <button type="button" class="hist-btn danger" id="hist-bulkdel" onclick="bulkDeleteHistory()" disabled>Delete selected</button>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <!-- TALK TO EXPERTS SECTION -->
+      <section id="section-experts" class="dash-section hidden">
+        <div class="section-header">
+          <h2 data-i18n="exp.title">Talk to Experts</h2>
+          <p data-i18n="exp.sub">Get advice on fertilizers, yield and crop health from agronomists. Pick an expert and send your question.</p>
+        </div>
+        <div id="experts-grid" class="experts-grid"></div>
+      </section>
+
+      <!-- SEED MARKET SECTION -->
+      <section id="section-market" class="dash-section hidden">
+        <div class="section-header market-header">
+          <div>
+            <h2 data-i18n="mkt.title">Seed Market</h2>
+            <p data-i18n="mkt.sub">Buy quality seed from other farmers — or list your own to sell.</p>
+          </div>
+          <div class="market-actions">
+            <button class="btn-ghost w-auto" type="button" onclick="openCart()" id="cart-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              <span data-i18n="mkt.cart">Cart</span> <span class="cart-badge" id="cart-count">0</span>
+            </button>
+            <button class="btn-primary w-auto" type="button" onclick="toggleSellForm()" id="sell-toggle">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="mkt.sell">Sell your seed</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sell form (hidden until "Sell your seed") -->
+        <form id="sell-form" class="sell-form hidden" onsubmit="return addSeedListing(event)">
+          <div class="field-row">
+            <div class="field"><label data-i18n="mkt.name">Seed / crop name</label><div class="field-input-wrap"><input class="field-input" id="seed-name" required placeholder="e.g. Basmati Rice" /></div></div>
+            <div class="field"><label data-i18n="mkt.price">Price (₹ per kg)</label><div class="field-input-wrap"><input class="field-input" id="seed-price" type="number" min="1" required placeholder="120" /></div></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label data-i18n="mkt.qty">Quantity (kg)</label><div class="field-input-wrap"><input class="field-input" id="seed-qty" type="number" min="1" required placeholder="50" /></div></div>
+            <div class="field"><label data-i18n="mkt.crop">Crop type</label><div class="field-input-wrap"><select class="field-input" id="seed-crop">
+              <option value="rice">Rice</option><option value="maize">Maize</option><option value="cotton">Cotton</option>
+              <option value="coffee">Coffee</option><option value="mango">Mango</option><option value="banana">Banana</option>
+              <option value="grapes">Grapes</option><option value="saffron">Saffron</option>
+            </select></div></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary w-auto" type="submit" data-i18n="mkt.list">List for sale</button>
+            <button class="btn-ghost w-auto" type="button" onclick="toggleSellForm()" data-i18n="mkt.cancel">Cancel</button>
+          </div>
+        </form>
+
+        <div id="market-grid" class="market-grid"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Game-style step-by-step walkthrough (full page) -->
+  <div id="tutorial-overlay" class="tut-page hidden">
+    <div class="tut-topbar">
+      <div class="tut-brand" data-i18n="tut.brand">Sonzal · Quick Tour</div>
+      <button class="tut-skip" onclick="closeTutorial()" data-i18n="tut.skip">Skip tour ✕</button>
+    </div>
+    <div class="tut-progress"><div class="tut-progress-fill" id="tut-progress"></div></div>
+
+    <!-- drifting crops in the background -->
+    <div class="tut-floaters" aria-hidden="true">
+      <span style="left:5%;animation-delay:0s;font-size:34px">🌾</span>
+      <span style="left:14%;animation-delay:5s;font-size:22px">🌱</span>
+      <span style="left:24%;animation-delay:2.5s;font-size:30px">🍎</span>
+      <span style="left:34%;animation-delay:7s;font-size:24px">🌰</span>
+      <span style="left:45%;animation-delay:1.2s;font-size:36px">🌻</span>
+      <span style="left:55%;animation-delay:4s;font-size:22px">🍒</span>
+      <span style="left:64%;animation-delay:6.5s;font-size:32px">🌿</span>
+      <span style="left:74%;animation-delay:2s;font-size:26px">🌾</span>
+      <span style="left:84%;animation-delay:5.5s;font-size:30px">🍏</span>
+      <span style="left:93%;animation-delay:3.3s;font-size:22px">🌱</span>
+    </div>
+
+    <div class="tut-body">
+      <div class="tut-step" data-step="0">
+        <div class="tut-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#1c9b4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 11C12 7 9 5 4 5c0 4 3 6 8 6z"/><path d="M12 9c0-3 3-5 7-5 0 3-3 5-7 5z"/></svg></div>
+        <div class="tut-step-kicker" data-i18n="tut.0k">Welcome</div>
+        <h1 data-i18n="tut.0t">Welcome to Sonzal</h1>
+        <p data-i18n="tut.0p">Your smart farming companion. We find the <b>best crop for your exact land</b> using your soil and local climate. Here's a quick 1-minute tour — skip it any time.</p>
+      </div>
+      <div class="tut-step hidden" data-step="1">
+        <div class="tut-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#1c9b4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.7-6-10a6 6 0 0 1 12 0c0 4.3-6 10-6 10z"/><circle cx="12" cy="11" r="2.3"/></svg></div>
+        <div class="tut-step-kicker" data-i18n="tut.1k">Step 1 of 5</div>
+        <h1 data-i18n="tut.1t">Find your field</h1>
+        <p data-i18n="tut.1p">Open <b>Crop Recommendation</b> and switch to <b>Auto (Map)</b>. Search your village or tap the map — we instantly pull your soil's <b>N, P, K and pH</b> from real Jammu &amp; Kashmir survey data, plus local <b>temperature, humidity and rainfall</b>.</p>
+      </div>
+      <div class="tut-step hidden" data-step="2">
+        <div class="tut-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#1c9b4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg></div>
+        <div class="tut-step-kicker" data-i18n="tut.2k">Step 2 of 5</div>
+        <h1 data-i18n="tut.2t">Or enter it yourself</h1>
+        <p data-i18n="tut.2p">Already have your <b>Soil Health Card</b>? Choose <b>Manual Entry</b> and type the values in. You can also auto-fill from the map first, then fine-tune any number.</p>
+      </div>
+      <div class="tut-step hidden" data-step="3">
+        <div class="tut-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#1c9b4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 11c-2.2 0-3.5-1.3-3.5-3.5C10.7 7.5 12 8.8 12 11z"/><path d="M12 11c2.2 0 3.5-1.3 3.5-3.5C13.3 7.5 12 8.8 12 11z"/><path d="M12 16.5c-2.2 0-3.5-1.3-3.5-3.5C10.7 13 12 14.3 12 16.5z"/><path d="M12 16.5c2.2 0 3.5-1.3 3.5-3.5C13.3 13 12 14.3 12 16.5z"/></svg></div>
+        <div class="tut-step-kicker" data-i18n="tut.3k">Step 3 of 5</div>
+        <h1 data-i18n="tut.3t">Get your crop</h1>
+        <p data-i18n="tut.3p">Press <b>Recommend Crop</b>. You'll get the single best crop for your land, a <b>confidence score</b>, and runner-up options — shown in a clean result popup.</p>
+      </div>
+      <div class="tut-step hidden" data-step="4">
+        <div class="tut-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#1c9b4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-3 0-5 2.2-5 5.5S10 21 12 21s5-4.2 5-7.5S15 8 12 8z"/><path d="M12 8c0-2.2 1.4-3.8 3.6-4"/></svg></div>
+        <div class="tut-step-kicker" data-i18n="tut.4k">Step 4 of 5</div>
+        <h1 data-i18n="tut.4t">Tuned for your region</h1>
+        <p data-i18n="tut.4p">Sonzal knows the mountains. It recommends <b>real local crops</b> — apple, walnut, saffron, cherry, almond — and never suggests one that can't survive your climate. When conditions are unusual, it tells you honestly instead of guessing.</p>
+      </div>
+      <div class="tut-step hidden" data-step="5">
+        <div class="tut-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#1c9b4b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7.5-3.8 7.5-9.5V5L12 2 4.5 5v7.5C4.5 18.2 12 22 12 22z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div class="tut-step-kicker" data-i18n="tut.5k">Step 5 of 5</div>
+        <h1 data-i18n="tut.5t">Keep it secure</h1>
+        <p data-i18n="tut.5p">Update your details under <b>Profile</b>, and protect your account with <b>two-factor authentication (2FA)</b> under <b>Security</b>. Your farm data stays yours.</p>
+      </div>
+    </div>
+
+    <div class="tut-footer">
+      <div class="tut-dots" id="tut-dots"></div>
+      <label class="tut-hide-wrap" title="We won't show this tour on your next sign-in">
+        <input type="checkbox" id="tut-hide">
+        <span data-i18n="tut.hide">Don't show this again</span>
+      </label>
+      <div class="tut-nav">
+        <button class="tut-back" id="tut-back" onclick="tutPrev()">← Back</button>
+        <button class="tut-next" id="tut-next" onclick="tutNext()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assistant chatbot — top-level so it's available on EVERY page (home included) -->
+  <button id="chat-fab" class="chat-fab" onclick="toggleChat()" title="Ask the assistant" aria-label="Open assistant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+  </button>
+  <div id="chat-panel" class="chat-panel hidden">
+    <div class="chat-head">
+      <div class="chat-id">
+        <div class="chat-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V11"/><path d="M12 11C12 7 9 5 4 5c0 4 3 6 8 6z"/><path d="M12 9c0-3 3-5 7-5 0 3-3 5-7 5z"/></svg>
+        </div>
+        <div>
+          <div class="chat-title" data-i18n="chat.title">Sonzal Assistant</div>
+          <div class="chat-sub"><span class="chat-dot"></span> <span data-i18n="chat.sub">Online · ask me anything</span></div>
+        </div>
+      </div>
+      <button class="chat-x" onclick="toggleChat()" aria-label="Close">✕</button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chat-faqs" id="chat-faqs"></div>
+    <form class="chat-input" id="chat-form" onsubmit="return sendChat(event)">
+      <div id="chat-ac" class="chat-ac hidden" role="listbox" aria-label="Suggestions"></div>
+      <input id="chat-text" type="text" data-i18n-ph="chat.ph" placeholder="Ask about crops, soil or the app…" autocomplete="off" aria-autocomplete="list">
+      <button type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Scroll-up / back-to-top -->
+  <button id="to-top" class="to-top" onclick="scrollToTop()" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+  </button>
+
+  <!-- Ask-an-expert modal -->
+  <div id="expert-modal" class="km-modal hidden" onclick="if(event.target===this)closeExpertModal()">
+    <div class="km-modal-card">
+      <button class="result-close" onclick="closeExpertModal()" aria-label="Close">✕</button>
+      <div class="expert-modal-head">
+        <div class="expert-avatar" id="em-avatar">AT</div>
+        <div>
+          <div class="expert-modal-name" id="em-name"></div>
+          <div class="expert-modal-role" id="em-role"></div>
+        </div>
+      </div>
+      <form onsubmit="return submitExpertQuestion(event)">
+        <label class="em-label" data-i18n="exp.q">Your question</label>
+        <textarea id="em-question" class="field-input" rows="4" required placeholder="e.g. Which fertilizer ratio for paddy in clay soil to improve yield?"></textarea>
+        <div class="btn-row"><button class="btn-primary w-auto" type="submit" data-i18n="exp.send">Send question</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cart / checkout modal -->
+  <div id="cart-modal" class="km-modal hidden" onclick="if(event.target===this)closeCart()">
+    <div class="km-modal-card cart-card">
+      <button class="result-close" onclick="closeCart()" aria-label="Close">✕</button>
+      <h3 class="cart-title" data-i18n="cart.title">Your cart</h3>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="cart-total-row"><span data-i18n="cart.total">Total</span><span id="cart-total">₹0</span></div>
+      <form id="checkout-form" class="checkout-form" onsubmit="return placeOrder(event)">
+        <div class="em-label" data-i18n="cart.deliver">Delivery details</div>
+        <div class="field-row">
+          <div class="field"><label data-i18n="cart.name">Full name</label><div class="field-input-wrap"><input class="field-input" id="ck-name" required placeholder="Your name" /></div></div>
+          <div class="field"><label data-i18n="cart.phone">Phone</label><div class="field-input-wrap"><input class="field-input" id="ck-phone" required placeholder="10-digit mobile" /></div></div>
+        </div>
+        <div class="field"><label data-i18n="cart.addr">Delivery address</label><div class="field-input-wrap"><textarea class="field-input" id="ck-addr" rows="2" required placeholder="Village, district, state, PIN"></textarea></div></div>
+        <div class="btn-row"><button class="btn-primary w-auto" type="submit" data-i18n="cart.place">Place order</button></div>
+      </form>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

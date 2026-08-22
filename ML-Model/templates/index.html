@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonzal | Crop Recommendation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell mode-manual">
+        <aside class="sidebar">
+            <div class="mode-tabs">
+                <button class="tab-btn active" id="manual-btn" onclick="setMode('manual')" data-i18n="m.manual">Manual Entry</button>
+                <button class="tab-btn" id="auto-btn" onclick="setMode('auto')" data-i18n="m.auto">Auto (Map)</button>
+            </div>
+
+            <button type="button" class="find-params-btn" onclick="openSoilHealth()">
+                <span>🔍</span> <span data-i18n="m.find">Don't know your soil values? Open Soil Health Card</span>
+            </button>
+
+            <form id="predict-form" action="/predict" method="POST">
+                <div class="section-label"><span>01</span> <span data-i18n="m.soil">Soil Nutrients</span></div>
+                <div class="form-grid">
+                    <div class="field"><label><span data-i18n="m.n">Nitrogen</span> <em>kg/ha</em></label><input type="number" step="any" name="Nitrogen" id="Nitrogen" placeholder="e.g. 350" required></div>
+                    <div class="field"><label><span data-i18n="m.p">Phosphorus</span> <em>kg/ha</em></label><input type="number" step="any" name="Phosporus" id="Phosporus" placeholder="e.g. 18" required></div>
+                    <div class="field"><label><span data-i18n="m.k">Potassium</span> <em>kg/ha</em></label><input type="number" step="any" name="Potassium" id="Potassium" placeholder="e.g. 220" required></div>
+                    <div class="field"><label><span data-i18n="m.ph">pH Level</span> <em>0–14</em></label><input type="number" step="any" name="Ph" id="Ph" placeholder="e.g. 7.0" required></div>
+                </div>
+
+                <div class="section-label"><span>02</span> <span data-i18n="m.climate">Climate</span></div>
+                <div class="form-grid">
+                    <div class="field full-width">
+                        <label><span data-i18n="m.month">Month</span> <em data-i18n="m.monthhint">avg temperature &amp; humidity</em></label>
+                        <select id="monthSelect" class="field-select" onchange="onMonthChange()">
+                            <option value="now" data-i18n="m.present">Present (live now)</option>
+                            <option value="" data-i18n="m.wholeyear">Whole year (average)</option>
+                            <option value="01" data-i18n="m.jan">January</option>
+                            <option value="02" data-i18n="m.feb">February</option>
+                            <option value="03" data-i18n="m.mar">March</option>
+                            <option value="04" data-i18n="m.apr">April</option>
+                            <option value="05" data-i18n="m.may">May</option>
+                            <option value="06" data-i18n="m.jun">June</option>
+                            <option value="07" data-i18n="m.jul">July</option>
+                            <option value="08" data-i18n="m.aug">August</option>
+                            <option value="09" data-i18n="m.sep">September</option>
+                            <option value="10" data-i18n="m.oct">October</option>
+                            <option value="11" data-i18n="m.nov">November</option>
+                            <option value="12" data-i18n="m.dec">December</option>
+                        </select>
+                    </div>
+                    <div class="field"><label><span data-i18n="m.temp">Temperature</span> <em>°C</em></label><input type="number" step="any" name="Temperature" id="Temperature" placeholder="e.g. 20.8" required></div>
+                    <div class="field"><label><span data-i18n="m.humidity">Humidity</span> <em>%</em></label><input type="number" step="any" name="Humidity" id="Humidity" placeholder="e.g. 82" required></div>
+                    <div class="field full-width"><label><span data-i18n="m.rainfall">Rainfall</span> <em>cm / year</em></label><input type="number" step="any" name="Rainfall" id="Rainfall" placeholder="e.g. 120" required></div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="predict-btn">
+                    <span class="btn-label" data-i18n="m.recommend">Recommend Crop</span>
+                    <span class="btn-spin" hidden></span>
+                </button>
+            </form>
+
+            <div id="result-area">
+                {% if crop %}
+                <div class="result-card">
+                    <div class="result-kicker">✓ Recommended Crop</div>
+                    <div class="result-crop">{{ crop }}</div>
+                    {% if confidence is not none %}
+                    <!-- <div class="conf"><div class="conf-bar"><i style="width: {{ confidence }}%"></i></div><span class="conf-num">{{ confidence }}%</span></div> -->
+                    {% endif %}
+                    {% if alternatives %}
+                    <div class="alts"><span class="alts-label">Also suitable</span>
+                        {% for a in alternatives %}<span class="alt">{{ a.crop }} · {{ a.confidence }}%</span>{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% if error %}<div class="result-card error"><div class="result-kicker">⚠ Error</div><p>{{ error }}</p></div>{% endif %}
+            </div>
+        </aside>
+
+        <main class="map-area">
+            <div class="map-toolbar">
+                <span class="toolbar-label" data-i18n="m.field"> Find Your Field</span>
+                <div class="map-search">
+                    <input id="placeSearch" type="text" data-i18n-ph="m.placeph" placeholder="Type a place…"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault();searchPlace();}">
+                    <button type="button" id="searchBtn" onclick="searchPlace()" data-i18n="m.go">Go</button>
+                </div>
+                <div class="toolbar-or" data-i18n="m.or">or pick a district</div>
+                <select id="districtSelect" onchange="zoomToDistrict()">
+                    <option value="">Choose a district…</option>
+                    <optgroup label="Kashmir Division">
+                        <option value="Srinagar">Srinagar</option>
+                        <option value="Anantnag">Anantnag</option>
+                        <option value="Baramulla">Baramulla</option>
+                        <option value="Budgam">Budgam</option>
+                        <option value="Pulwama">Pulwama</option>
+                        <option value="Pampore">Pampore</option>
+                        <option value="Kupwara">Kupwara</option>
+                        <option value="Bandipora">Bandipora</option>
+                        <option value="Ganderbal">Ganderbal</option>
+                        <option value="Kulgam">Kulgam</option>
+                        <option value="Shopian">Shopian</option>
+                    </optgroup>
+                    <optgroup label="Jammu Division">
+                        <option value="Jammu">Jammu</option>
+                        <option value="Samba">Samba</option>
+                        <option value="Kathua">Kathua</option>
+                        <option value="Udhampur">Udhampur</option>
+                        <option value="Reasi">Reasi</option>
+                        <option value="Rajouri">Rajouri</option>
+                        <option value="Poonch">Poonch</option>
+                        <option value="Doda">Doda</option>
+                        <option value="Ramban">Ramban</option>
+                        <option value="Kishtwar">Kishtwar</option>
+                    </optgroup>
+                    <optgroup label="Ladakh">
+                        <option value="Leh">Leh</option>
+                        <option value="Kargil">Kargil</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div id="map"></div>
+
+            <!-- Loader overlay shown while soil (N/P/K) + weather are fetching -->
+            <div id="mapLoader" class="map-loader hidden" aria-live="polite">
+                <div class="map-loader-card">
+                    <div class="map-loader-spin"></div>
+                    <span class="map-loader-text" id="mapLoaderText" data-i18n="m.fetching">Fetching soil &amp; weather…</span>
+                </div>
+            </div>
+
+            <!-- Full map view (fullscreen) toggle, bottom of the map -->
+            <button type="button" class="map-fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()"
+                    title="Full map view">
+                <span class="fs-ico" aria-hidden="true">⛶</span> <span class="fs-label" data-i18n="m.fullscreen">Full Map View</span>
+            </button>
+
+            <div class="map-hint" id="mapHint">Search a place · pick a district · or click the map to auto-fill</div>
+
+            <!-- Lightweight toast (separate from the parent app's). Lives INSIDE
+                 .map-area so it stays visible when the map goes true-fullscreen. -->
+            <div id="mapToast" class="map-toast-container"></div>
+        </main>
+    </div>
+
+    <!-- Result popup (shown over the panel after Recommend) -->
+    <div id="resultModal" class="result-modal hidden" onclick="if(event.target===this)closeResult()">
+        <div class="result-modal-card" id="rmCard">
+            <button class="result-close" onclick="closeResult()" aria-label="Close">✕</button>
+            <div id="rmBody"></div>
+        </div>
+    </div>
+
+    <!-- Water-body warning (centered, shown when the user picks a lake/river/sea) -->
+    <div id="waterModal" class="water-modal hidden" onclick="if(event.target===this)closeWaterModal()">
+        <div class="water-modal-card">
+            <button class="result-close" onclick="closeWaterModal()" aria-label="Close">✕</button>
+            <div class="water-emoji" aria-hidden="true">🌊</div>
+            <div class="water-title" data-i18n="m.watertitle">That looks like water 🌊</div>
+            <p class="water-text" id="waterMsg"></p>
+            <button type="button" class="submit-btn" onclick="closeWaterModal()" data-i18n="m.waterok">Got it, I'll pick farmland 🌱</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

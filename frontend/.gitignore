@@ -1,0 +1,5 @@
+.env
+node_modules/
+
+# Raw source video — too large for GitHub; compressed to hero.mp4 for the web
+public/video/mounatin view.mp4
